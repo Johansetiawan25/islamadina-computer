@@ -1,7 +1,58 @@
 <?php
 
+use App\Http\Controllers\Admin\KategoriController;
+use App\Http\Controllers\Admin\ProdukController;
+use App\Http\Controllers\Auth\AdminAuthController;
+use App\Http\Controllers\Auth\CustomerAuthController;
+use App\Http\Controllers\KatalogController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
+// Katalog Publik
+Route::get('/', [KatalogController::class, 'index'])->name('home');
+Route::get('/produk/{slug}', [KatalogController::class, 'show'])->name('produk.show');
+
+// Autentikasi Tamu (Pelanggan & Admin Terpisah)
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [CustomerAuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [CustomerAuthController::class, 'login']);
+    Route::get('/register', [CustomerAuthController::class, 'showRegister'])->name('register');
+    Route::post('/register', [CustomerAuthController::class, 'register']);
+
+    Route::get('/auth/google', [CustomerAuthController::class, 'redirectToGoogle'])->name('auth.google');
+    Route::get('/auth/google/callback', [CustomerAuthController::class, 'handleGoogleCallback']);
+
+    Route::get('/admin/masuk', [AdminAuthController::class, 'showLogin'])->name('admin.masuk');
+    Route::post('/admin/masuk', [AdminAuthController::class, 'login'])->name('admin.masuk.post');
+});
+
+// Verifikasi Email & Logout Pelanggan
+Route::middleware('auth')->group(function () {
+    Route::post('/logout', [CustomerAuthController::class, 'logout'])->name('logout');
+
+    Route::get('/email/verify', [CustomerAuthController::class, 'verifyNotice'])->name('verification.notice');
+    Route::get('/email/verify/{id}/{hash}', [CustomerAuthController::class, 'verifyEmail'])
+        ->middleware('signed')
+        ->name('verification.verify');
+    Route::post('/email/verification-notification', [CustomerAuthController::class, 'resendVerification'])
+        ->middleware('throttle:6,1')
+        ->name('verification.send');
+});
+
+// Fitur Pelanggan Terverifikasi (Akan diaktifkan di Tahap 3)
+// Route::middleware(['auth', 'verified', 'role:pelanggan'])->group(function () {
+//     ...
+// });
+
+// Portal Admin
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->group(function () {
+    Route::post('/keluar', [AdminAuthController::class, 'logout'])->name('keluar');
+
+    Route::get('/dashboard', function () {
+        return view('admin.dashboard');
+    })->name('dashboard');
+
+    Route::resource('kategori', KategoriController::class)->except(['show', 'create', 'edit']);
+    Route::resource('produk', ProdukController::class)->except(['show']);
+
+    // Rute Pesanan, Pengiriman & Laporan (Akan diaktifkan di Tahap 3)
 });
