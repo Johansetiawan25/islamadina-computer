@@ -1,108 +1,152 @@
 @extends('layouts.app')
 
-@section('title', $produk->nama_produk . ' - Islamadina Computer')
+@section('title', $produk->nama_produk . ' - ISCO · Islamadinah Computer')
 
 @section('content')
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-    <nav class="text-sm text-gray-500 mb-6 flex items-center gap-2">
-        <a href="{{ route('home') }}" class="hover:text-gray-900">Katalog</a>
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    {{-- Breadcrumb --}}
+    <nav class="text-xs text-slate-500 mb-6 flex items-center gap-2">
+        <a href="{{ route('home') }}" class="hover:text-[#162B49]">Katalog</a>
         <span>/</span>
-        <a href="{{ route('home', ['kategori' => $produk->kategori->slug]) }}" class="hover:text-gray-900">
+        <a href="{{ route('home', ['kategori' => $produk->kategori->slug]) }}" class="hover:text-[#162B49]">
             {{ $produk->kategori->nama_kategori }}
         </a>
         <span>/</span>
-        <span class="text-gray-900 font-medium truncate">{{ $produk->nama_produk }}</span>
+        <span class="text-[#162B49] font-semibold truncate">{{ $produk->nama_produk }}</span>
     </nav>
 
-    <div class="bg-white rounded-2xl border border-gray-200 p-6 sm:p-8 shadow-sm grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <div class="aspect-square bg-gray-100 rounded-xl overflow-hidden border border-gray-200">
+    {{-- Konten Utama Produk --}}
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mb-8">
+        {{-- Kartu Foto Produk --}}
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5">
+            <div class="aspect-square bg-[#F8FAFC] rounded-xl overflow-hidden mb-4">
+                @if($produk->foto_produk)
+                    <img src="{{ asset('storage/' . $produk->foto_produk) }}"
+                         alt="{{ $produk->nama_produk }}"
+                         class="w-full h-full object-cover">
+                @else
+                    <div class="w-full h-full flex items-center justify-center text-slate-400 text-xs">
+                        Foto produk belum tersedia
+                    </div>
+                @endif
+            </div>
+
             @if($produk->foto_produk)
-                <img src="{{ asset('storage/' . $produk->foto_produk) }}"
-                     alt="{{ $produk->nama_produk }}"
-                     class="w-full h-full object-cover">
-            @else
-                <div class="w-full h-full flex items-center justify-center text-gray-400">
-                    Foto produk belum tersedia
+                <div class="flex items-center gap-3">
+                    <div class="w-16 h-16 rounded-lg border-2 border-[#F59E0B] overflow-hidden bg-[#F8FAFC]">
+                        <img src="{{ asset('storage/' . $produk->foto_produk) }}" alt="{{ $produk->nama_produk }}" class="w-full h-full object-cover">
+                    </div>
                 </div>
             @endif
         </div>
 
-        <div class="flex flex-col">
-            <span class="bg-yellow-400 text-gray-900 text-xs font-extrabold px-3 py-1 rounded-full w-fit mb-3">
-                {{ $produk->kategori->nama_kategori }}
-            </span>
+        {{-- Informasi & Aksi --}}
+        <div class="lg:col-span-7">
+            @if($produk->stok > 0)
+                <span class="inline-block bg-[#DCFCE7] text-[#166534] text-[11px] font-bold px-3 py-1 rounded-full mb-4">
+                    Stok tersedia &middot; {{ $produk->stok }} unit
+                </span>
+            @else
+                <span class="inline-block bg-red-100 text-red-700 text-[11px] font-bold px-3 py-1 rounded-full mb-4">
+                    Stok habis
+                </span>
+            @endif
 
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-gray-900">
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-[#162B49] tracking-tight">
                 {{ $produk->nama_produk }}
             </h1>
-
-            <p class="text-3xl font-extrabold text-gray-900 mt-4">
-                Rp {{ number_format($produk->harga, 0, ',', '.') }}
+            <p class="text-xs text-slate-500 mt-1.5">
+                Kategori: {{ $produk->kategori->nama_kategori }} &middot; Berat: {{ number_format($produk->berat / 1000, 1, ',', '.') }} kg ({{ number_format($produk->berat, 0, ',', '.') }} gram)
             </p>
 
-            <div class="grid grid-cols-2 gap-4 bg-gray-50 border border-gray-200 rounded-xl p-4 my-6 text-sm">
-                <div>
-                    <span class="text-gray-500 block">Ketersediaan Stok</span>
-                    <strong class="{{ $produk->stok > 0 ? 'text-green-700' : 'text-red-600' }}">
-                        {{ $produk->stok > 0 ? $produk->stok . ' Unit Tersedia' : 'Stok Habis' }}
-                    </strong>
-                </div>
-                <div>
-                    <span class="text-gray-500 block">Berat Pengiriman</span>
-                    <strong class="text-gray-900">{{ number_format($produk->berat, 0, ',', '.') }} gram</strong>
+            <p class="text-3xl font-extrabold text-[#162B49] mt-5">
+                Rp{{ number_format($produk->harga, 0, ',', '.') }}
+            </p>
+
+            <div class="border-t border-slate-200 my-6 pt-5">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                    <span class="text-slate-500 font-medium">Kategori</span>
+                    <span class="sm:col-span-2 font-bold text-[#162B49]">{{ $produk->kategori->nama_kategori }}</span>
+
+                    <span class="text-slate-500 font-medium">Berat Pengiriman</span>
+                    <span class="sm:col-span-2 font-bold text-[#162B49]">{{ number_format($produk->berat, 0, ',', '.') }} gram</span>
+
+                    <span class="text-slate-500 font-medium">Ketersediaan</span>
+                    <span class="sm:col-span-2 font-bold text-[#162B49]">{{ $produk->stok }} unit</span>
                 </div>
             </div>
 
+            {{-- Jumlah --}}
             <div class="mb-6">
-                <h2 class="text-sm font-bold uppercase tracking-wider text-gray-700 mb-2">Spesifikasi Produk</h2>
-                <div class="text-sm text-gray-700 leading-relaxed bg-white border border-gray-100 rounded-lg p-4">
-                    {!! nl2br(e($produk->spesifikasi)) !!}
+                <label class="block text-xs font-extrabold text-[#162B49] mb-2.5">Jumlah</label>
+                <div class="flex items-center gap-4">
+                    <div class="inline-flex items-center border border-slate-200 bg-white rounded-xl overflow-hidden">
+                        <button type="button" onclick="ubahJumlah(-1)"
+                                class="w-10 h-10 flex items-center justify-center text-[#162B49] font-bold hover:bg-slate-50 transition">-</button>
+                        <input type="number" id="input-jumlah" value="1" min="1" max="{{ max(1, $produk->stok) }}" readonly
+                               class="w-12 h-10 text-center text-sm font-bold text-[#162B49] bg-transparent focus:outline-none">
+                        <button type="button" onclick="ubahJumlah(1)"
+                                class="w-10 h-10 flex items-center justify-center text-[#162B49] font-bold hover:bg-slate-50 transition">+</button>
+                    </div>
+                    <span class="text-xs text-slate-500">Maksimal {{ $produk->stok }} unit</span>
                 </div>
             </div>
 
-            <div class="mt-auto pt-4 border-t border-gray-200">
-                @auth
-                    @if(auth()->user()->role === 'pelanggan')
-                        @if($produk->stok > 0)
-                            <div class="bg-yellow-50 border border-yellow-300 text-yellow-900 text-xs p-3 rounded-lg">
-                                Tombol tambah ke keranjang akan aktif setelah modul Keranjang Belanja pada Tahap 3 dipasang.
-                            </div>
-                        @else
-                            <button disabled class="w-full bg-gray-300 text-gray-600 font-bold py-3 px-6 rounded-xl cursor-not-allowed">
-                                Stok Produk Habis
-                            </button>
-                        @endif
-                    @endif
-                @else
-                    <a href="{{ route('login') }}"
-                       class="block text-center w-full bg-gray-900 hover:bg-gray-800 text-yellow-400 font-bold py-3.5 px-6 rounded-xl transition">
-                        Masuk untuk Membeli Produk
+            {{-- Tombol Aksi --}}
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                @if($produk->stok > 0)
+                    <a href="{{ auth()->check() ? '#' : route('login') }}"
+                       class="flex items-center justify-center gap-2 border border-slate-300 bg-white hover:border-[#162B49] text-[#162B49] font-bold text-xs py-3.5 px-6 rounded-xl transition">
+                        + Tambah ke keranjang
                     </a>
-                @endauth
+                    <a href="{{ auth()->check() ? '#' : route('login') }}"
+                       class="flex items-center justify-center bg-[#F59E0B] hover:bg-[#D97706] text-[#162B49] font-extrabold text-xs py-3.5 px-6 rounded-xl transition">
+                        Beli sekarang
+                    </a>
+                @else
+                    <button disabled class="col-span-full bg-slate-200 text-slate-500 font-bold text-xs py-3.5 rounded-xl cursor-not-allowed">
+                        Stok Produk Habis
+                    </button>
+                @endif
             </div>
+
+            @auth
+                @if(auth()->user()->role === 'pelanggan' && $produk->stok > 0)
+                    <p class="text-[11px] text-slate-400 mt-3">
+                        * Aksi keranjang & checkout akan dihubungkan ke database pada Tahap 3.
+                    </p>
+                @endif
+            @endauth
         </div>
     </div>
 
-    @if($produkTerkait->isNotEmpty())
-        <div class="mt-12">
-            <h2 class="text-xl font-extrabold text-gray-900 mb-6">Produk Serupa</h2>
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
-                @foreach($produkTerkait as $item)
-                    <a href="{{ route('produk.show', $item->slug) }}"
-                       class="bg-white rounded-xl border border-gray-200 overflow-hidden hover:border-yellow-400 transition">
-                        <div class="aspect-square bg-gray-100">
-                            @if($item->foto_produk)
-                                <img src="{{ asset('storage/' . $item->foto_produk) }}" alt="{{ $item->nama_produk }}" class="w-full h-full object-cover">
-                            @endif
-                        </div>
-                        <div class="p-4">
-                            <h3 class="font-bold text-gray-900 text-sm line-clamp-2">{{ $item->nama_produk }}</h3>
-                            <p class="font-extrabold text-gray-900 mt-2">Rp {{ number_format($item->harga, 0, ',', '.') }}</p>
-                        </div>
-                    </a>
-                @endforeach
+    {{-- Spesifikasi Lengkap --}}
+    <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8">
+        <h2 class="text-base font-extrabold text-[#162B49] mb-4">Spesifikasi lengkap</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-3 text-xs leading-relaxed text-slate-600 mb-5 pb-5 border-b border-slate-100">
+            <div class="flex justify-between gap-4">
+                <span class="text-slate-400">Kategori</span>
+                <span class="font-semibold text-[#162B49]">{{ $produk->kategori->nama_kategori }}</span>
+            </div>
+            <div class="flex justify-between gap-4">
+                <span class="text-slate-400">Berat</span>
+                <span class="font-semibold text-[#162B49]">{{ number_format($produk->berat / 1000, 1, ',', '.') }} kg</span>
             </div>
         </div>
-    @endif
+        <div class="text-sm text-slate-600 leading-relaxed whitespace-pre-line">
+            {{ $produk->spesifikasi }}
+        </div>
+    </div>
 </div>
+
+<script>
+    function ubahJumlah(delta) {
+        const input = document.getElementById('input-jumlah');
+        const max = parseInt(input.max, 10) || 1;
+        let val = (parseInt(input.value, 10) || 1) + delta;
+        if (val < 1) val = 1;
+        if (val > max) val = max;
+        input.value = val;
+    }
+</script>
 @endsection

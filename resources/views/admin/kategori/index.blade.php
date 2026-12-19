@@ -4,15 +4,15 @@
 @section('header', 'Manajemen Kategori Produk')
 
 @section('content')
+@if($errors->any())
+    <div class="mb-6 bg-red-50 border-l-4 border-red-600 text-red-800 p-4 rounded-r-lg text-sm">
+        {{ $errors->first() }}
+    </div>
+@endif
+
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
     <div class="bg-white rounded-xl border border-gray-200 p-6 h-fit">
         <h2 class="font-bold text-gray-900 mb-4">Tambah Kategori Baru</h2>
-
-        @if($errors->any())
-            <div class="mb-4 bg-red-50 border border-red-300 text-red-700 text-xs p-3 rounded-lg">
-                {{ $errors->first() }}
-            </div>
-        @endif
 
         <form action="{{ route('admin.kategori.store') }}" method="POST" class="space-y-4">
             @csrf
@@ -40,32 +40,30 @@
             </thead>
             <tbody class="divide-y divide-gray-200">
                 @forelse($kategoris as $kategori)
-                    <tr>
-                        <td class="py-3.5 px-5">
-                            <form action="{{ route('admin.kategori.update', $kategori) }}" method="POST" class="flex items-center gap-2">
-                                @csrf
-                                @method('PUT')
-                                <input type="text" name="nama_kategori" value="{{ $kategori->nama_kategori }}" required
-                                       class="border border-gray-300 rounded-lg px-3 py-1.5 text-sm w-full max-w-xs focus:outline-none focus:border-gray-900">
-                                <button type="submit"
-                                        class="bg-gray-900 hover:bg-gray-800 text-yellow-400 text-xs font-semibold px-3 py-2 rounded-lg transition">
-                                    Simpan
-                                </button>
-                            </form>
+                    <tr class="hover:bg-gray-50">
+                        <td class="py-3.5 px-5 font-semibold text-gray-900">
+                            {{ $kategori->nama_kategori }}
                         </td>
                         <td class="py-3.5 px-5 text-gray-600">
                             {{ $kategori->produks_count }} produk
                         </td>
                         <td class="py-3.5 px-5 text-right">
-                            <form action="{{ route('admin.kategori.destroy', $kategori) }}" method="POST"
-                                  onsubmit="return confirm('Yakin ingin menghapus kategori ini?')">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit"
-                                        class="text-red-600 hover:text-red-800 font-semibold text-xs">
-                                    Hapus
+                            <div class="inline-flex items-center justify-end gap-3">
+                                <button type="button"
+                                        onclick="bukaModalEdit('{{ route('admin.kategori.update', $kategori) }}', '{{ addslashes($kategori->nama_kategori) }}')"
+                                        class="text-gray-900 hover:text-yellow-600 font-semibold text-xs underline">
+                                    Edit
                                 </button>
-                            </form>
+                                <form action="{{ route('admin.kategori.destroy', $kategori) }}" method="POST"
+                                      onsubmit="return confirm('Yakin ingin menghapus kategori ini?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit"
+                                            class="text-red-600 hover:text-red-800 font-semibold text-xs">
+                                        Hapus
+                                    </button>
+                                </form>
+                            </div>
                         </td>
                     </tr>
                 @empty
@@ -79,4 +77,50 @@
         </table>
     </div>
 </div>
+
+<div id="modal-edit-kategori" class="hidden fixed inset-0 z-50 bg-black/50 p-4">
+    <div class="min-h-full flex items-center justify-center">
+        <div class="bg-white rounded-2xl border-t-4 border-yellow-400 max-w-md w-full p-6 shadow-xl">
+            <h3 class="text-lg font-bold text-gray-900 mb-4">Ubah Nama Kategori</h3>
+
+            <form id="form-edit-kategori" method="POST" class="space-y-4">
+                @csrf
+                @method('PUT')
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Nama Kategori</label>
+                    <input type="text" id="input-edit-nama" name="nama_kategori" required
+                           class="w-full border border-gray-300 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:border-gray-900">
+                </div>
+
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" onclick="tutupModalEdit()"
+                            class="border border-gray-300 hover:bg-gray-50 text-gray-700 font-semibold text-sm px-4 py-2 rounded-lg">
+                        Batal
+                    </button>
+                    <button type="submit"
+                            class="bg-yellow-400 hover:bg-yellow-300 text-gray-900 font-bold text-sm px-5 py-2 rounded-lg">
+                        Simpan Perubahan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function bukaModalEdit(actionUrl, namaKategori) {
+        const modal = document.getElementById('modal-edit-kategori');
+        const form = document.getElementById('form-edit-kategori');
+        const input = document.getElementById('input-edit-nama');
+
+        form.action = actionUrl;
+        input.value = namaKategori;
+        modal.classList.remove('hidden');
+        input.focus();
+    }
+
+    function tutupModalEdit() {
+        document.getElementById('modal-edit-kategori').classList.add('hidden');
+    }
+</script>
 @endsection
