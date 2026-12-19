@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\AdminAuthController;
 use App\Http\Controllers\Auth\CustomerAuthController;
 use App\Http\Controllers\KatalogController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\CartController;
 
 // Katalog Publik
 Route::get('/', [KatalogController::class, 'index'])->name('home');
@@ -55,4 +56,11 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->grou
     Route::resource('produk', ProdukController::class)->except(['show']);
 
     // Rute Pesanan, Pengiriman & Laporan (Akan diaktifkan di Tahap 3)
+});
+
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/keranjang', [CartController::class, 'index'])->name('cart.index');
+    Route::post('/keranjang', [CartController::class, 'store'])->name('cart.store');
+    Route::patch('/keranjang/{cart}', [CartController::class, 'update'])->name('cart.update');
+    Route::delete('/keranjang/{cart}', [CartController::class, 'destroy'])->name('cart.destroy');
 });

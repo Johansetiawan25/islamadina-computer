@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
 use Laravel\Socialite\Facades\Socialite;
+use Illuminate\Validation\Rules\Password;
 
 class CustomerAuthController extends Controller
 {
@@ -53,13 +54,34 @@ class CustomerAuthController extends Controller
         return view('auth.register');
     }
 
-    public function register(Request $request): RedirectResponse
+public function register(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:150'],
-            'email' => ['required', 'string', 'email', 'max:150', 'unique:users,email'],
-            'no_hp' => ['required', 'string', 'max:20'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'name' => ['required', 'string', 'min:3', 'max:50', 'regex:/^[a-zA-Z\s]+$/'],
+            'email' => ['required', 'string', 'email', 'regex:/^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/', 'max:150', 'unique:users,email'],
+            'no_hp' => ['required', 'string', 'regex:/^(0|62)[0-9]+$/', 'min:9', 'max:15'],
+            'password' => ['required', 'confirmed', Password::min(8)->mixedCase()->numbers()],
+        ], [
+            'name.required' => 'Nama lengkap wajib diisi.',
+            'name.min' => 'Nama lengkap minimal 3 karakter.',
+            'name.max' => 'Nama lengkap maksimal 50 karakter.',
+            'name.regex' => 'Nama lengkap hanya boleh berisi huruf dan spasi (tanpa angka atau simbol).',
+
+            'email.required' => 'Email wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
+            'email.regex' => 'Email wajib mengandung @ dan domain yang valid (contoh: .com atau .id).',
+            'email.unique' => 'Email sudah terdaftar.',
+
+            'no_hp.required' => 'Nomor HP wajib diisi.',
+            'no_hp.regex' => 'Nomor HP hanya boleh berupa angka dan wajib diawali 0 atau 62.',
+            'no_hp.min' => 'Nomor HP minimal 9 digit.',
+            'no_hp.max' => 'Nomor HP maksimal 15 digit.',
+
+            'password.required' => 'Kata sandi wajib diisi.',
+            'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
+            'password.min' => 'Kata sandi minimal 8 karakter.',
+            'password.mixed' => 'Kata sandi wajib mengandung kombinasi huruf besar dan huruf kecil.',
+            'password.numbers' => 'Kata sandi wajib mengandung minimal satu angka.',
         ]);
 
         $user = User::create([
