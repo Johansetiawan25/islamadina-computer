@@ -84,7 +84,7 @@
                     </span>
                 </div>
 
-                <a href="#"
+                <a href="{{ route('checkout.index') }}"
                    class="block w-full text-center py-3.5 rounded-xl bg-[#F59E0B] hover:bg-[#D97706] text-[#162B49] text-sm font-extrabold transition">
                     Lanjut ke Checkout
                 </a>

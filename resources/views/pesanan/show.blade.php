@@ -1,0 +1,143 @@
+@extends('layouts.app')
+
+@section('title', 'Detail Pesanan ' . $pesanan->kode_pesanan . ' - ISCO · Islamadinah Computer')
+
+@section('content')
+@php
+    $statusLower = strtolower($pesanan->status_pesanan ?? '');
+    $badgeClass = match (true) {
+        str_contains($statusLower, 'selesai') => 'bg-[#DCFCE7] text-[#166534]',
+        str_contains($statusLower, 'batal') || str_contains($statusLower, 'gagal') => 'bg-red-100 text-red-700',
+        str_contains($statusLower, 'kirim') || str_contains($statusLower, 'proses') => 'bg-blue-100 text-blue-700',
+        default => 'bg-amber-100 text-amber-800',
+    };
+    $subtotalProduk = $pesanan->detailPesanans->sum('subtotal');
+@endphp
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <nav class="text-xs text-slate-500 mb-6 flex items-center gap-2">
+        <a href="{{ route('pesanan.index') }}" class="hover:text-[#162B49]">Riwayat Pesanan</a>
+        <span>/</span>
+        <span class="text-[#162B49] font-semibold">{{ $pesanan->kode_pesanan }}</span>
+    </nav>
+
+    <div class="flex flex-wrap items-start justify-between gap-4 mb-6">
+        <div>
+            <h1 class="text-2xl font-extrabold text-[#162B49]">Detail Pesanan</h1>
+            <p class="text-xs text-slate-500 mt-1">
+                Kode: <span class="font-bold text-[#162B49]">{{ $pesanan->kode_pesanan }}</span>
+                &middot; Dipesan pada {{ $pesanan->created_at?->format('d M Y, H:i') }}
+            </p>
+        </div>
+        <span class="inline-block px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wide {{ $badgeClass }}">
+            {{ str_replace('_', ' ', $pesanan->status_pesanan) }}
+        </span>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {{-- Kolom Kiri: Daftar Produk & Pengiriman --}}
+        <div class="lg:col-span-8 space-y-6">
+            {{-- Daftar Produk --}}
+            <div class="bg-white border border-slate-200 rounded-2xl p-6">
+                <h2 class="text-base font-extrabold text-[#162B49] mb-4">Produk Dipesan</h2>
+
+                <div class="divide-y divide-slate-100">
+                    @foreach($pesanan->detailPesanans as $detail)
+                        <div class="py-4 first:pt-0 last:pb-0 flex items-center gap-4">
+                            <div class="w-16 h-16 rounded-xl overflow-hidden bg-[#F8FAFC] border border-slate-100 shrink-0">
+                                @if($detail->produk?->foto_produk)
+                                    <img src="{{ asset('storage/' . $detail->produk->foto_produk) }}"
+                                         alt="{{ $detail->produk->nama_produk }}"
+                                         class="w-full h-full object-cover">
+                                @else
+                                    <div class="w-full h-full flex items-center justify-center text-[10px] text-slate-400">
+                                        Tanpa foto
+                                    </div>
+                                @endif
+                            </div>
+
+                            <div class="flex-1 min-w-0">
+                                <h3 class="text-sm font-bold text-[#162B49] truncate">
+                                    {{ $detail->produk?->nama_produk ?? 'Produk tidak tersedia' }}
+                                </h3>
+                                <p class="text-xs text-slate-500 mt-0.5">
+                                    {{ $detail->jumlah }} &times; Rp{{ number_format($detail->harga_satuan, 0, ',', '.') }}
+                                </p>
+                            </div>
+
+                            <p class="text-sm font-extrabold text-[#162B49] shrink-0">
+                                Rp{{ number_format($detail->subtotal, 0, ',', '.') }}
+                            </p>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+
+            {{-- Informasi Pengiriman --}}
+            <div class="bg-white border border-slate-200 rounded-2xl p-6">
+                <h2 class="text-base font-extrabold text-[#162B49] mb-4">Informasi Pengiriman</h2>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-y-3 gap-x-4 text-xs">
+                    <span class="text-slate-500 font-medium">Penerima</span>
+                    <span class="sm:col-span-2 font-bold text-[#162B49]">
+                        {{ $pesanan->nama_penerima }} ({{ $pesanan->no_hp_penerima }})
+                    </span>
+
+                    <span class="text-slate-500 font-medium">Alamat</span>
+                    <span class="sm:col-span-2 font-semibold text-[#162B49] leading-relaxed">
+                        {{ $pesanan->alamat_pengiriman }}
+                        @if($pesanan->kode_pos)
+                            , {{ $pesanan->kode_pos }}
+                        @endif
+                    </span>
+
+                    <span class="text-slate-500 font-medium">Kurir</span>
+                    <span class="sm:col-span-2 font-bold text-[#162B49]">
+                        {{ $pesanan->kurir ? strtoupper($pesanan->kurir) : '-' }}
+                        @if($pesanan->layanan_kurir)
+                            &middot; {{ $pesanan->layanan_kurir }}
+                        @endif
+                    </span>
+
+                    <span class="text-slate-500 font-medium">No. Resi</span>
+                    <span class="sm:col-span-2 font-bold text-[#162B49]">
+                        {{ $pesanan->no_resi ?: 'Belum tersedia' }}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        {{-- Kolom Kanan: Ringkasan Pembayaran --}}
+        <div class="lg:col-span-4 bg-white border border-slate-200 rounded-2xl p-6">
+            <h2 class="text-base font-extrabold text-[#162B49] mb-4">Ringkasan Biaya</h2>
+
+            <div class="space-y-3 text-sm text-slate-600 pb-4 mb-4 border-b border-slate-100">
+                <div class="flex justify-between">
+                    <span>Subtotal Produk</span>
+                    <span class="font-semibold text-[#162B49]">
+                        Rp{{ number_format($subtotalProduk, 0, ',', '.') }}
+                    </span>
+                </div>
+                <div class="flex justify-between">
+                    <span>Ongkos Kirim</span>
+                    <span class="font-semibold text-[#162B49]">
+                        Rp{{ number_format($pesanan->ongkir ?? 0, 0, ',', '.') }}
+                    </span>
+                </div>
+            </div>
+
+            <div class="flex justify-between items-center text-base mb-6">
+                <span class="font-extrabold text-[#162B49]">Total Harga</span>
+                <span class="font-extrabold text-[#162B49]">
+                    Rp{{ number_format($pesanan->total_harga, 0, ',', '.') }}
+                </span>
+            </div>
+
+            <a href="{{ route('pesanan.index') }}"
+               class="block w-full text-center py-3 rounded-xl border border-slate-300 bg-white hover:border-[#162B49] text-[#162B49] text-xs font-bold transition">
+                &larr; Kembali ke Riwayat Pesanan
+            </a>
+        </div>
+    </div>
+</div>
+@endsection

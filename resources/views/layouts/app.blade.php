@@ -64,6 +64,15 @@
                     </a>
 
                     @auth
+                        @if(auth()->user()->role === 'pelanggan')
+                            <a href="{{ route('pesanan.index') }}"
+                                class="text-[#162B49] hover:text-[#F59E0B] transition hidden md:inline">
+                                Pesanan
+                            </a>
+                        @endif
+                    @endauth
+
+                    @auth
                         @if(auth()->user()->isAdmin())
                             <a href="{{ route('admin.dashboard') }}"
                                 class="border border-slate-300 bg-white hover:border-[#162B49] text-[#162B49] px-5 py-2 rounded-xl transition">

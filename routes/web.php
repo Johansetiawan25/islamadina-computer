@@ -7,6 +7,8 @@ use App\Http\Controllers\Auth\CustomerAuthController;
 use App\Http\Controllers\KatalogController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\CartController;
+use App\Http\Controllers\PesananController;
+use App\Http\Controllers\CheckoutController;
 
 // Katalog Publik
 Route::get('/', [KatalogController::class, 'index'])->name('home');
@@ -63,4 +65,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/keranjang', [CartController::class, 'store'])->name('cart.store');
     Route::patch('/keranjang/{cart}', [CartController::class, 'update'])->name('cart.update');
     Route::delete('/keranjang/{cart}', [CartController::class, 'destroy'])->name('cart.destroy');
+    Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
+Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
+Route::get('/pesanan', [PesananController::class, 'index'])->name('pesanan.index');
+    Route::get('/pesanan/{pesanan}', [PesananController::class, 'show'])->name('pesanan.show');
 });
