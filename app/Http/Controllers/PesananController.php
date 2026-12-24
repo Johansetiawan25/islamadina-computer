@@ -24,6 +24,11 @@ class PesananController extends Controller
             abort(403);
         }
 
+        if ($pesanan->status_pesanan === 'menunggu_pembayaran') {
+            app(PaymentController::class)->checkStatus($pesanan);
+            $pesanan->refresh();
+        }
+
         $pesanan->load(['detailPesanans.produk', 'pembayaran']);
 
         return view('pesanan.show', compact('pesanan'));
