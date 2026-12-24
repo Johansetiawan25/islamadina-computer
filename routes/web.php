@@ -14,10 +14,12 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [KatalogController::class, 'index'])->name('home');
 Route::get('/produk/{slug}', [KatalogController::class, 'show'])->name('produk.show');
 
+// Login Pelanggan (keluarkan dari guest:web)
+Route::get('/login', [CustomerAuthController::class, 'showLogin'])->name('login');
+Route::post('/login', [CustomerAuthController::class, 'login']);
+
 // Autentikasi Tamu Pelanggan (terpisah dari sesi admin)
 Route::middleware('guest:web')->group(function () {
-    Route::get('/login', [CustomerAuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [CustomerAuthController::class, 'login']);
     Route::get('/register', [CustomerAuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [CustomerAuthController::class, 'register']);
 

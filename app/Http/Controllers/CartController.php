@@ -11,10 +11,17 @@ use Illuminate\View\View;
 
 class CartController extends Controller
 {
-    public function index(): View
+    public function index(): View|RedirectResponse
     {
+        $user = Auth::guard('web')->user();
+
+        if (!$user || $user->role !== 'pelanggan') {
+            return redirect()->route('login')
+                ->with('error', 'Silakan masuk sebagai pelanggan terlebih dahulu.');
+        }
+
         $items = Cart::with('product')
-            ->where('user_id', Auth::id())
+            ->where('user_id', $user->id)
             ->get();
 
         $subtotal = $items->sum(function ($item) {
@@ -26,6 +33,13 @@ class CartController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        $user = Auth::guard('web')->user();
+
+        if (!$user || $user->role !== 'pelanggan') {
+            return redirect()->route('login')
+                ->with('error', 'Silakan masuk sebagai pelanggan terlebih dahulu untuk menambahkan produk ke keranjang.');
+        }
+
         $validated = $request->validate([
             'product_id' => ['required', 'exists:produks,id'],
             'quantity' => ['required', 'integer', 'min:1'],
@@ -39,7 +53,7 @@ class CartController extends Controller
             return back()->withErrors(['quantity' => 'Maaf, stok produk ini sedang habis.']);
         }
 
-        $cart = Cart::where('user_id', Auth::id())
+        $cart = Cart::where('user_id', $user->id)
             ->where('product_id', $product->id)
             ->first();
 
@@ -55,7 +69,7 @@ class CartController extends Controller
             $cart->update(['quantity' => $newQty]);
         } else {
             Cart::create([
-                'user_id' => Auth::id(),
+                'user_id' => $user->id,
                 'product_id' => $product->id,
                 'quantity' => $validated['quantity'],
             ]);
@@ -70,7 +84,14 @@ class CartController extends Controller
 
     public function update(Request $request, Cart $cart): RedirectResponse
     {
-        if ($cart->user_id !== Auth::id()) {
+        $user = Auth::guard('web')->user();
+
+        if (!$user || $user->role !== 'pelanggan') {
+            return redirect()->route('login')
+                ->with('error', 'Silakan masuk sebagai pelanggan terlebih dahulu.');
+        }
+
+        if ($cart->user_id !== $user->id) {
             abort(403);
         }
 
@@ -87,7 +108,14 @@ class CartController extends Controller
 
     public function destroy(Cart $cart): RedirectResponse
     {
-        if ($cart->user_id !== Auth::id()) {
+        $user = Auth::guard('web')->user();
+
+        if (!$user || $user->role !== 'pelanggan') {
+            return redirect()->route('login')
+                ->with('error', 'Silakan masuk sebagai pelanggan terlebih dahulu.');
+        }
+
+        if ($cart->user_id !== $user->id) {
             abort(403);
         }
 

@@ -3,6 +3,10 @@
 @section('title', $produk->nama_produk . ' - ISCO · Islamadinah Computer')
 
 @section('content')
+@php
+    $isPelanggan = auth('web')->check() && auth('web')->user()->role === 'pelanggan';
+@endphp
+
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
     {{-- Breadcrumb --}}
     <nav class="text-xs text-slate-500 mb-6 flex items-center gap-2">
@@ -14,12 +18,6 @@
         <span>/</span>
         <span class="text-[#162B49] font-semibold truncate">{{ $produk->nama_produk }}</span>
     </nav>
-
-    @if(session('success'))
-        <div class="mb-6 p-4 rounded-xl bg-[#DCFCE7] border border-green-200 text-[#166534] text-xs font-semibold">
-            {{ session('success') }}
-        </div>
-    @endif
 
     {{-- Konten Utama Produk --}}
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mb-8">
@@ -84,39 +82,55 @@
 
             {{-- Form Jumlah & Tombol Aksi --}}
             @if($produk->stok > 0)
-                <form action="{{ route('cart.store') }}" method="POST">
-                    @csrf
-                    <input type="hidden" name="product_id" value="{{ $produk->id }}">
+                @if($isPelanggan)
+                    <form action="{{ route('cart.store') }}" method="POST">
+                        @csrf
+                        <input type="hidden" name="product_id" value="{{ $produk->id }}">
 
-                    <div class="mb-6">
-                        <label for="input-jumlah" class="block text-xs font-extrabold text-[#162B49] mb-2.5">Jumlah</label>
-                        <div class="flex items-center gap-4">
-                            <div class="inline-flex items-center border border-slate-200 bg-white rounded-xl overflow-hidden">
-                                <button type="button" onclick="ubahJumlah(-1)"
-                                        class="w-10 h-10 flex items-center justify-center text-[#162B49] font-bold hover:bg-slate-50 transition">-</button>
-                                <input type="number" id="input-jumlah" name="quantity" value="1" min="1" max="{{ max(1, $produk->stok) }}" readonly
-                                       class="w-12 h-10 text-center text-sm font-bold text-[#162B49] bg-transparent focus:outline-none">
-                                <button type="button" onclick="ubahJumlah(1)"
-                                        class="w-10 h-10 flex items-center justify-center text-[#162B49] font-bold hover:bg-slate-50 transition">+</button>
+                        <div class="mb-6">
+                            <label for="input-jumlah" class="block text-xs font-extrabold text-[#162B49] mb-2.5">Jumlah</label>
+                            <div class="flex items-center gap-4">
+                                <div class="inline-flex items-center border border-slate-200 bg-white rounded-xl overflow-hidden">
+                                    <button type="button" onclick="ubahJumlah(-1)"
+                                            class="w-10 h-10 flex items-center justify-center text-[#162B49] font-bold hover:bg-slate-50 transition cursor-pointer">-</button>
+                                    <input type="number" id="input-jumlah" name="quantity" value="1" min="1" max="{{ max(1, $produk->stok) }}" readonly
+                                           class="w-12 h-10 text-center text-sm font-bold text-[#162B49] bg-transparent focus:outline-none">
+                                    <button type="button" onclick="ubahJumlah(1)"
+                                            class="w-10 h-10 flex items-center justify-center text-[#162B49] font-bold hover:bg-slate-50 transition cursor-pointer">+</button>
+                                </div>
+                                <span class="text-xs text-slate-500">Maksimal {{ $produk->stok }} unit</span>
                             </div>
-                            <span class="text-xs text-slate-500">Maksimal {{ $produk->stok }} unit</span>
+                            @error('quantity')
+                                <p class="text-xs text-red-600 mt-1.5">{{ $message }}</p>
+                            @enderror
                         </div>
-                        @error('quantity')
-                            <p class="text-xs text-red-600 mt-1.5">{{ $message }}</p>
-                        @enderror
-                    </div>
 
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <button type="submit" name="action" value="add"
+                                    class="flex items-center justify-center gap-2 border border-slate-300 bg-white hover:border-[#162B49] text-[#162B49] font-bold text-xs py-3.5 px-6 rounded-xl transition cursor-pointer">
+                                + Tambah ke keranjang
+                            </button>
+                            <button type="submit" name="action" value="buy_now"
+                                    class="flex items-center justify-center bg-[#F59E0B] hover:bg-[#D97706] text-[#162B49] font-extrabold text-xs py-3.5 px-6 rounded-xl transition cursor-pointer">
+                                Beli sekarang
+                            </button>
+                        </div>
+                    </form>
+                @else
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <button type="submit" name="action" value="add"
-                                class="flex items-center justify-center gap-2 border border-slate-300 bg-white hover:border-[#162B49] text-[#162B49] font-bold text-xs py-3.5 px-6 rounded-xl transition cursor-pointer">
+                        <a href="{{ route('login') }}"
+                           class="flex items-center justify-center gap-2 border border-slate-300 bg-white hover:border-[#162B49] text-[#162B49] font-bold text-xs py-3.5 px-6 rounded-xl transition">
                             + Tambah ke keranjang
-                        </button>
-                        <button type="submit" name="action" value="buy_now"
-                                class="flex items-center justify-center bg-[#F59E0B] hover:bg-[#D97706] text-[#162B49] font-extrabold text-xs py-3.5 px-6 rounded-xl transition cursor-pointer">
+                        </a>
+                        <a href="{{ route('login') }}"
+                           class="flex items-center justify-center bg-[#F59E0B] hover:bg-[#D97706] text-[#162B49] font-extrabold text-xs py-3.5 px-6 rounded-xl transition">
                             Beli sekarang
-                        </button>
+                        </a>
                     </div>
-                </form>
+                    <p class="text-[11px] text-slate-500 mt-3">
+                        Silakan masuk sebagai pelanggan untuk menambahkan produk ke keranjang atau melakukan pembelian.
+                    </p>
+                @endif
             @else
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <button disabled class="col-span-full bg-slate-200 text-slate-500 font-bold text-xs py-3.5 rounded-xl cursor-not-allowed">
@@ -149,6 +163,7 @@
 <script>
     function ubahJumlah(delta) {
         const input = document.getElementById('input-jumlah');
+        if (!input) return;
         const max = parseInt(input.max, 10) || 1;
         let val = (parseInt(input.value, 10) || 1) + delta;
         if (val < 1) val = 1;

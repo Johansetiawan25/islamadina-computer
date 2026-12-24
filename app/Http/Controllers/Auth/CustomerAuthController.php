@@ -16,24 +16,40 @@ use Laravel\Socialite\Facades\Socialite;
 
 class CustomerAuthController extends Controller
 {
-    public function showLogin(): View
+    public function showLogin(): View|RedirectResponse
     {
+        if (Auth::guard('web')->check()) {
+            if (Auth::guard('web')->user()->role === 'pelanggan') {
+                return redirect()->route('home');
+            }
+
+            Auth::guard('web')->logout();
+        }
+
         return view('auth.login');
     }
 
     public function login(Request $request): RedirectResponse
     {
-        $credentials =$request->validate([
+        if (Auth::guard('web')->check()) {
+            if (Auth::guard('web')->user()->role === 'pelanggan') {
+                return redirect()->route('home');
+            }
+
+            Auth::guard('web')->logout();
+        }
+
+        $credentials = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
         ]);
 
-        // Wajibkan role = pelanggan langsung di guard web
         if (Auth::guard('web')->attempt([
             'email' => $credentials['email'],
             'password' => $credentials['password'],
             'role' => 'pelanggan',
-        ], $request->boolean('remember'))) {$request->session()->regenerate();
+        ], $request->boolean('remember'))) {
+            $request->session()->regenerate();
 
             return redirect()->intended(route('home'));
         }
@@ -50,7 +66,7 @@ class CustomerAuthController extends Controller
 
     public function register(Request $request): RedirectResponse
     {
-        $validated =$request->validate([
+        $validated = $request->validate([
             'name' => ['required', 'string', 'min:3', 'max:50', 'regex:/^[a-zA-Z\s]+$/'],
             'email' => ['required', 'string', 'email', 'regex:/^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/', 'max:150', 'unique:users,email'],
             'no_hp' => ['required', 'string', 'regex:/^(0|62)[0-9]+$/', 'min:9', 'max:15'],
@@ -107,7 +123,7 @@ class CustomerAuthController extends Controller
             ]);
         }
 
-        $user = User::where('email',$googleUser->getEmail())->first();
+        $user = User::where('email', $googleUser->getEmail())->first();
 
         if ($user) {
             if ($user->role !== 'pelanggan') {
@@ -118,6 +134,7 @@ class CustomerAuthController extends Controller
 
             $user->update([
                 'google_id' => $googleUser->getId(),
+                'avatar' => $googleUser->getAvatar(),
                 'email_verified_at' => $user->email_verified_at ?? now(),
             ]);
         } else {
@@ -125,6 +142,7 @@ class CustomerAuthController extends Controller
                 'name' => $googleUser->getName(),
                 'email' => $googleUser->getEmail(),
                 'google_id' => $googleUser->getId(),
+                'avatar' => $googleUser->getAvatar(),
                 'role' => 'pelanggan',
                 'email_verified_at' => now(),
             ]);
@@ -161,7 +179,6 @@ class CustomerAuthController extends Controller
     public function logout(Request $request): RedirectResponse
     {
         Auth::guard('web')->logout();
-        // Jangan invalidate() seluruh session agar sesi admin tidak ikut ter-logout
         $request->session()->regenerateToken();
 
         return redirect()->route('home');
