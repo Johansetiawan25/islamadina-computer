@@ -10,9 +10,9 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 use Laravel\Socialite\Facades\Socialite;
-use Illuminate\Validation\Rules\Password;
 
 class CustomerAuthController extends Controller
 {
@@ -23,29 +23,23 @@ class CustomerAuthController extends Controller
 
     public function login(Request $request): RedirectResponse
     {
-        $credentials = $request->validate([
+        $credentials =$request->validate([
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
         ]);
 
-        if (Auth::attempt($credentials, $request->boolean('remember'))) {
-            $request->session()->regenerate();
-
-            if (Auth::user()->role !== 'pelanggan') {
-                Auth::logout();
-                $request->session()->invalidate();
-                $request->session()->regenerateToken();
-
-                return back()->withErrors([
-                    'email' => 'Akun administrator silakan masuk melalui halaman login admin.',
-                ]);
-            }
+        // Wajibkan role = pelanggan langsung di guard web
+        if (Auth::guard('web')->attempt([
+            'email' => $credentials['email'],
+            'password' => $credentials['password'],
+            'role' => 'pelanggan',
+        ], $request->boolean('remember'))) {$request->session()->regenerate();
 
             return redirect()->intended(route('home'));
         }
 
         return back()->withErrors([
-            'email' => 'Email atau kata sandi tidak sesuai.',
+            'email' => 'Email atau kata sandi tidak sesuai, atau akun ini bukan akun pelanggan.',
         ])->onlyInput('email');
     }
 
@@ -54,9 +48,9 @@ class CustomerAuthController extends Controller
         return view('auth.register');
     }
 
-public function register(Request $request): RedirectResponse
+    public function register(Request $request): RedirectResponse
     {
-        $validated = $request->validate([
+        $validated =$request->validate([
             'name' => ['required', 'string', 'min:3', 'max:50', 'regex:/^[a-zA-Z\s]+$/'],
             'email' => ['required', 'string', 'email', 'regex:/^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/', 'max:150', 'unique:users,email'],
             'no_hp' => ['required', 'string', 'regex:/^(0|62)[0-9]+$/', 'min:9', 'max:15'],
@@ -93,7 +87,7 @@ public function register(Request $request): RedirectResponse
         ]);
 
         event(new Registered($user));
-        Auth::login($user);
+        Auth::guard('web')->login($user);
 
         return redirect()->route('verification.notice');
     }
@@ -113,7 +107,7 @@ public function register(Request $request): RedirectResponse
             ]);
         }
 
-        $user = User::where('email', $googleUser->getEmail())->first();
+        $user = User::where('email',$googleUser->getEmail())->first();
 
         if ($user) {
             if ($user->role !== 'pelanggan') {
@@ -136,7 +130,7 @@ public function register(Request $request): RedirectResponse
             ]);
         }
 
-        Auth::login($user, true);
+        Auth::guard('web')->login($user, true);
 
         return redirect()->intended(route('home'));
     }
@@ -155,19 +149,19 @@ public function register(Request $request): RedirectResponse
 
     public function resendVerification(Request $request): RedirectResponse
     {
-        if ($request->user()->hasVerifiedEmail()) {
+        if ($request->user('web')->hasVerifiedEmail()) {
             return redirect()->route('home');
         }
 
-        $request->user()->sendEmailVerificationNotification();
+        $request->user('web')->sendEmailVerificationNotification();
 
         return back()->with('success', 'Tautan verifikasi baru telah dikirim ke email Anda.');
     }
 
     public function logout(Request $request): RedirectResponse
     {
-        Auth::logout();
-        $request->session()->invalidate();
+        Auth::guard('web')->logout();
+        // Jangan invalidate() seluruh session agar sesi admin tidak ikut ter-logout
         $request->session()->regenerateToken();
 
         return redirect()->route('home');

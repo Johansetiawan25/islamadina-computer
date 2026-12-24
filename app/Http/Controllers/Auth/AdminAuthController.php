@@ -22,31 +22,26 @@ class AdminAuthController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        if (Auth::attempt($credentials, $request->boolean('remember'))) {
+        // Wajibkan role = admin langsung saat autentikasi di guard admin
+        if (Auth::guard('admin')->attempt([
+            'email' => $credentials['email'],
+            'password' => $credentials['password'],
+            'role' => 'admin',
+        ], $request->boolean('remember'))) {
             $request->session()->regenerate();
-
-            if (Auth::user()->role !== 'admin') {
-                Auth::logout();
-                $request->session()->invalidate();
-                $request->session()->regenerateToken();
-
-                return back()->withErrors([
-                    'email' => 'Akun Anda tidak memiliki hak akses administrator.',
-                ]);
-            }
 
             return redirect()->intended(route('admin.dashboard'));
         }
 
         return back()->withErrors([
-            'email' => 'Kredensial admin tidak valid.',
+            'email' => 'Kredensial admin tidak valid atau bukan akun administrator.',
         ])->onlyInput('email');
     }
 
     public function logout(Request $request): RedirectResponse
     {
-        Auth::logout();
-        $request->session()->invalidate();
+        Auth::guard('admin')->logout();
+        // Jangan invalidate() seluruh session agar sesi pelanggan tidak ikut ter-logout
         $request->session()->regenerateToken();
 
         return redirect()->route('admin.masuk');

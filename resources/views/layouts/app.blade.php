@@ -10,8 +10,9 @@
 
 <body class="bg-[#F3F6FA] text-[#162B49] flex flex-col min-h-screen antialiased">
     @php
-        $jumlahKeranjang = auth()->check() && auth()->user()->role === 'pelanggan'
-            ? \App\Models\Cart::where('user_id', auth()->id())->sum('quantity')
+        $isPelanggan = auth('web')->check() && auth('web')->user()->role === 'pelanggan';
+        $jumlahKeranjang = $isPelanggan
+            ? \App\Models\Cart::where('user_id', auth('web')->id())->sum('quantity')
             : 0;
     @endphp
 
@@ -54,7 +55,7 @@
                         Katalog
                     </a>
 
-                    <a href="{{ auth()->check() && auth()->user()->role === 'pelanggan' ? route('cart.index') : route('login') }}"
+                    <a href="{{ $isPelanggan ? route('cart.index') : route('login') }}"
                         class="flex items-center gap-1.5 text-[#162B49] hover:text-[#F59E0B] transition">
                         <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -63,36 +64,24 @@
                         <span class="hidden sm:inline">Keranjang ({{ $jumlahKeranjang }})</span>
                     </a>
 
-                    @auth
-                        @if(auth()->user()->role === 'pelanggan')
-                            <a href="{{ route('pesanan.index') }}"
-                                class="text-[#162B49] hover:text-[#F59E0B] transition hidden md:inline">
-                                Pesanan
-                            </a>
-                        @endif
-                    @endauth
-
-                    @auth
-                        @if(auth()->user()->isAdmin())
-                            <a href="{{ route('admin.dashboard') }}"
-                                class="border border-slate-300 bg-white hover:border-[#162B49] text-[#162B49] px-5 py-2 rounded-xl transition">
-                                Panel Admin
-                            </a>
-                        @else
-                            <form action="{{ route('logout') }}" method="POST">
-                                @csrf
-                                <button type="submit"
-                                    class="border border-slate-300 bg-white hover:border-[#162B49] text-[#162B49] px-5 py-2 rounded-xl transition">
-                                    Akun saya
-                                </button>
-                            </form>
-                        @endif
+                    @if($isPelanggan)
+                        <a href="{{ route('pesanan.index') }}"
+                            class="text-[#162B49] hover:text-[#F59E0B] transition hidden md:inline">
+                            Pesanan
+                        </a>
+                        <form action="{{ route('logout') }}" method="POST">
+                            @csrf
+                            <button type="submit"
+                                class="border border-slate-300 bg-white hover:border-[#162B49] text-[#162B49] px-5 py-2 rounded-xl transition cursor-pointer">
+                                Akun saya
+                            </button>
+                        </form>
                     @else
                         <a href="{{ route('login') }}"
                             class="border border-slate-300 bg-white hover:border-[#162B49] text-[#162B49] px-5 py-2 rounded-xl transition">
                             Masuk
                         </a>
-                    @endauth
+                    @endif
                 </div>
             </div>
         </div>
