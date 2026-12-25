@@ -11,7 +11,7 @@ class PesananController extends Controller
     public function index(): View
     {
         $pesanans = Pesanan::with(['detailPesanans.produk'])
-            ->where('user_id', Auth::id())
+            ->where('user_id', Auth::guard('web')->id())
             ->latest()
             ->paginate(10);
 
@@ -20,7 +20,7 @@ class PesananController extends Controller
 
     public function show(Pesanan $pesanan): View
     {
-        if ($pesanan->user_id !== Auth::id()) {
+        if ($pesanan->user_id !== Auth::guard('web')->id()) {
             abort(403);
         }
 

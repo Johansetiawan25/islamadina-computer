@@ -26,7 +26,7 @@ class CheckoutController extends Controller
     public function index(): View|RedirectResponse
     {
         $items = Cart::with('product')
-            ->where('user_id', Auth::id())
+            ->where('user_id', Auth::guard('web')->id())
             ->get();
 
         if ($items->isEmpty()) {
@@ -54,7 +54,7 @@ class CheckoutController extends Controller
         ]);
 
         $items = Cart::with('product')
-            ->where('user_id', Auth::id())
+            ->where('user_id', Auth::guard('web')->id())
             ->get();
 
         if ($items->isEmpty()) {
@@ -80,7 +80,7 @@ class CheckoutController extends Controller
 
             $pesanan = Pesanan::create([
                 'kode_pesanan'      => $kodePesanan,
-                'user_id'           => Auth::id(),
+                'user_id'           => Auth::guard('web')->id(),
                 'nama_penerima'     => $validated['nama_penerima'],
                 'no_hp_penerima'    => $validated['no_hp_penerima'],
                 'alamat_pengiriman' => $validated['alamat_pengiriman'],
@@ -104,7 +104,7 @@ class CheckoutController extends Controller
                 $item->product->decrement('stok', $item->quantity);
             }
 
-            Cart::where('user_id', Auth::id())->delete();
+            Cart::where('user_id', Auth::guard('web')->id())->delete();
 
             return $pesanan;
         });
