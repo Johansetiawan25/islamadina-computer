@@ -8,6 +8,7 @@ use App\Http\Controllers\Auth\CustomerAuthController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\KatalogController;
+use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PesananController;
 use Illuminate\Support\Facades\Route;
 
@@ -47,7 +48,7 @@ Route::middleware('auth:web')->group(function () {
         ->name('verification.send');
 });
 
-// Fitur Pelanggan Terverifikasi
+// Fitur Pelanggan Terverifikasi (Keranjang, Checkout, Pesanan & Bayar)
 Route::middleware(['auth:web', 'verified'])->group(function () {
     Route::get('/keranjang', [CartController::class, 'index'])->name('cart.index');
     Route::post('/keranjang', [CartController::class, 'store'])->name('cart.store');
@@ -59,6 +60,7 @@ Route::middleware(['auth:web', 'verified'])->group(function () {
 
     Route::get('/pesanan', [PesananController::class, 'index'])->name('pesanan.index');
     Route::get('/pesanan/{pesanan}', [PesananController::class, 'show'])->name('pesanan.show');
+    Route::post('/pesanan/{pesanan}/bayar', [PaymentController::class, 'pay'])->name('payment.pay');
 });
 
 // Portal Admin
@@ -76,3 +78,6 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:admin'])->group(functi
     Route::get('/laporan/cetak', [LaporanController::class, 'cetak'])->name('laporan.cetak');
     Route::get('/laporan/export-csv', [LaporanController::class, 'exportCsv'])->name('laporan.export');
 });
+
+// Webhook Midtrans (di luar auth & verified)
+Route::post('/midtrans/webhook', [PaymentController::class, 'callback'])->name('payment.callback');

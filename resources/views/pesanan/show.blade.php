@@ -4,14 +4,14 @@
 
 @section('content')
 @php
-    $statusLower = strtolower($pesanan->status_pesanan ?? '');
-    $badgeClass = match (true) {
-        str_contains($statusLower, 'selesai') => 'bg-[#DCFCE7] text-[#166534]',
-        str_contains($statusLower, 'batal') || str_contains($statusLower, 'gagal') => 'bg-red-100 text-red-700',
-        str_contains($statusLower, 'kirim') || str_contains($statusLower, 'proses') => 'bg-blue-100 text-blue-700',
-        default => 'bg-amber-100 text-amber-800',
-    };
-    $subtotalProduk = $pesanan->detailPesanans->sum('subtotal');
+$statusLower = strtolower($pesanan->status_pesanan ?? '');
+$badgeClass = match (true) {
+str_contains($statusLower, 'selesai') => 'bg-[#DCFCE7] text-[#166534]',
+str_contains($statusLower, 'batal') || str_contains($statusLower, 'gagal') => 'bg-red-100 text-red-700',
+str_contains($statusLower, 'kirim') || str_contains($statusLower, 'proses') => 'bg-blue-100 text-blue-700',
+default => 'bg-amber-100 text-amber-800',
+};
+$subtotalProduk = $pesanan->detailPesanans->sum('subtotal');
 @endphp
 
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -43,32 +43,32 @@
 
                 <div class="divide-y divide-slate-100">
                     @foreach($pesanan->detailPesanans as $detail)
-                        <div class="py-4 first:pt-0 last:pb-0 flex items-center gap-4">
-                            <div class="w-16 h-16 rounded-xl overflow-hidden bg-[#F8FAFC] border border-slate-100 shrink-0">
-                                @if($detail->produk?->foto_produk)
-                                    <img src="{{ asset('storage/' . $detail->produk->foto_produk) }}"
-                                         alt="{{ $detail->produk->nama_produk }}"
-                                         class="w-full h-full object-cover">
-                                @else
-                                    <div class="w-full h-full flex items-center justify-center text-[10px] text-slate-400">
-                                        Tanpa foto
-                                    </div>
-                                @endif
+                    <div class="py-4 first:pt-0 last:pb-0 flex items-center gap-4">
+                        <div class="w-16 h-16 rounded-xl overflow-hidden bg-[#F8FAFC] border border-slate-100 shrink-0">
+                            @if($detail->produk?->foto_produk)
+                            <img src="{{ asset('storage/' . $detail->produk->foto_produk) }}"
+                                alt="{{ $detail->produk->nama_produk }}"
+                                class="w-full h-full object-cover">
+                            @else
+                            <div class="w-full h-full flex items-center justify-center text-[10px] text-slate-400">
+                                Tanpa foto
                             </div>
+                            @endif
+                        </div>
 
-                            <div class="flex-1 min-w-0">
-                                <h3 class="text-sm font-bold text-[#162B49] truncate">
-                                    {{ $detail->produk?->nama_produk ?? 'Produk tidak tersedia' }}
-                                </h3>
-                                <p class="text-xs text-slate-500 mt-0.5">
-                                    {{ $detail->jumlah }} &times; Rp{{ number_format($detail->harga_satuan, 0, ',', '.') }}
-                                </p>
-                            </div>
-
-                            <p class="text-sm font-extrabold text-[#162B49] shrink-0">
-                                Rp{{ number_format($detail->subtotal, 0, ',', '.') }}
+                        <div class="flex-1 min-w-0">
+                            <h3 class="text-sm font-bold text-[#162B49] truncate">
+                                {{ $detail->produk?->nama_produk ?? 'Produk tidak tersedia' }}
+                            </h3>
+                            <p class="text-xs text-slate-500 mt-0.5">
+                                {{ $detail->jumlah }} &times; Rp{{ number_format($detail->harga_satuan, 0, ',', '.') }}
                             </p>
                         </div>
+
+                        <p class="text-sm font-extrabold text-[#162B49] shrink-0">
+                            Rp{{ number_format($detail->subtotal, 0, ',', '.') }}
+                        </p>
+                    </div>
                     @endforeach
                 </div>
             </div>
@@ -87,7 +87,7 @@
                     <span class="sm:col-span-2 font-semibold text-[#162B49] leading-relaxed">
                         {{ $pesanan->alamat_pengiriman }}
                         @if($pesanan->kode_pos)
-                            , {{ $pesanan->kode_pos }}
+                        , {{ $pesanan->kode_pos }}
                         @endif
                     </span>
 
@@ -95,7 +95,7 @@
                     <span class="sm:col-span-2 font-bold text-[#162B49]">
                         {{ $pesanan->kurir ? strtoupper($pesanan->kurir) : '-' }}
                         @if($pesanan->layanan_kurir)
-                            &middot; {{ $pesanan->layanan_kurir }}
+                        &middot; {{ $pesanan->layanan_kurir }}
                         @endif
                     </span>
 
@@ -133,11 +133,68 @@
                 </span>
             </div>
 
-            <a href="{{ route('pesanan.index') }}"
-               class="block w-full text-center py-3 rounded-xl border border-slate-300 bg-white hover:border-[#162B49] text-[#162B49] text-xs font-bold transition">
-                &larr; Kembali ke Riwayat Pesanan
-            </a>
+            <div class="space-y-3">
+                @if($pesanan->status_pesanan === 'menunggu_pembayaran')
+                <button id="pay-button"
+                    type="button"
+                    class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-[#162B49] text-sm font-extrabold transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
+                    Bayar Sekarang
+                </button>
+                @elseif($pesanan->pembayaran?->status_pembayaran === 'settlement')
+                <div class="p-3 rounded-xl bg-[#DCFCE7] text-[#166534] text-xs font-bold text-center">
+                    Pembayaran Lunas &middot; Sedang diproses penjual
+                </div>
+                @endif
+
+                <a href="{{ route('pesanan.index') }}"
+                    class="block w-full text-center py-3 rounded-xl border border-slate-300 bg-white hover:border-[#162B49] text-[#162B49] text-xs font-bold transition">
+                    &larr; Kembali ke Riwayat Pesanan
+                </a>
+            </div>
         </div>
     </div>
 </div>
+
+@if($pesanan->status_pesanan === 'menunggu_pembayaran')
+<script src="https://app.sandbox.midtrans.com/snap/snap.js"
+    data-client-key="{{ config('services.midtrans.client_key') }}"></script>
+<script>
+    document.getElementById('pay-button')?.addEventListener('click', async function() {
+        const btn = this;
+        btn.disabled = true;
+        btn.textContent = 'Memproses...';
+
+        try {
+            const res = await fetch('{{ route('payment.pay', $pesanan->id) }}', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                        'Accept': 'application/json',
+                    },
+                });
+
+            const data = await res.json();
+            if (!res.ok || !data.snap_token) {
+                alert(data.message || 'Gagal membuat token pembayaran.');
+                return;
+            }
+
+            window.snap.pay(data.snap_token, {
+                onSuccess: () => window.location.reload(),
+                onPending: () => window.location.reload(),
+                onError: () => alert('Pembayaran gagal, silakan coba lagi.'),
+                onClose: () => {
+                    btn.disabled = false;
+                    btn.textContent = 'Bayar Sekarang';
+                }
+            });
+        } catch (e) {
+            alert('Terjadi kesalahan koneksi.');
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Bayar Sekarang';
+        }
+    });
+</script>
+@endif
 @endsection
