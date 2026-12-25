@@ -53,7 +53,7 @@ class LaporanController extends Controller
 
             foreach ($data['laporans'] as $index => $pesanan) {
                 $rincianProduk = $pesanan->detailPesanans
-                    ->map(fn ($detail) => ($detail->produk?->nama_produk ?? 'Produk tidak tersedia') . ' (' . $detail->jumlah . 'x)')
+                    ->map(fn($detail) => ($detail->produk?->nama_produk ?? 'Produk tidak tersedia') . ' (' . $detail->jumlah . 'x)')
                     ->implode('; ');
 
                 $subtotalProduk = (int) $pesanan->detailPesanans->sum('subtotal');
@@ -76,7 +76,14 @@ class LaporanController extends Controller
             }
 
             fputcsv($handle, [
-                '', '', '', '', '', '', '', 'TOTAL',
+                '',
+                '',
+                '',
+                '',
+                '',
+                '',
+                '',
+                'TOTAL',
                 $data['totalSubtotalProduk'],
                 $data['totalOngkir'],
                 $data['totalPendapatan'],
@@ -93,14 +100,14 @@ class LaporanController extends Controller
         $validated = $request->validate([
             'tanggal_mulai' => ['nullable', 'date'],
             'tanggal_selesai' => ['nullable', 'date', 'after_or_equal:tanggal_mulai'],
-            'status' => ['nullable', 'in:selesai,dikirim,diproses,menunggu_pembayaran,semua'],
+            'status' => ['nullable', 'in:dibayar,selesai,dikirim,diproses,menunggu_pembayaran,semua'],
         ], [
             'tanggal_selesai.after_or_equal' => 'Tanggal selesai tidak boleh lebih awal dari tanggal mulai.',
         ]);
 
         $mulai = $validated['tanggal_mulai'] ?? now()->startOfMonth()->toDateString();
         $selesai = $validated['tanggal_selesai'] ?? now()->toDateString();
-        $status = $validated['status'] ?? 'selesai';
+        $status = $validated['status'] ?? 'dibayar';
 
         $query = Pesanan::with(['user', 'detailPesanans.produk'])
             ->whereBetween('created_at', [
@@ -108,7 +115,9 @@ class LaporanController extends Controller
                 Carbon::parse($selesai)->endOfDay(),
             ]);
 
-        if ($status !== 'semua') {
+        if ($status === 'dibayar') {
+            $query->whereIn('status_pesanan', ['diproses', 'dikirim', 'selesai']);
+        } elseif ($status !== 'semua') {
             $query->where('status_pesanan', $status);
         }
 
@@ -116,13 +125,13 @@ class LaporanController extends Controller
 
         $totalTransaksi = $laporans->count();
         $totalUnit = (int) $laporans->sum(
-            fn (Pesanan $p) => $p->detailPesanans->sum('jumlah')
+            fn(Pesanan $p) => $p->detailPesanans->sum('jumlah')
         );
         $totalSubtotalProduk = (int) $laporans->sum(
-            fn (Pesanan $p) => $p->detailPesanans->sum('subtotal')
+            fn(Pesanan $p) => $p->detailPesanans->sum('subtotal')
         );
         $totalOngkir = (int) $laporans->sum(
-            fn (Pesanan $p) => (int) ($p->ongkir ?? 0)
+            fn(Pesanan $p) => (int) ($p->ongkir ?? 0)
         );
         $totalPendapatan = (int) $laporans->sum('total_harga');
 
