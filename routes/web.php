@@ -57,6 +57,10 @@ Route::middleware(['auth:web', 'verified'])->group(function () {
 
     Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
     Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
+    Route::post('/checkout/cek-ongkir', [CheckoutController::class, 'cekOngkir'])
+    ->name('checkout.cek-ongkir');
+    Route::get('/checkout/cari-area', [CheckoutController::class, 'cariArea'])
+    ->name('checkout.cari-area');
 
     Route::get('/pesanan', [PesananController::class, 'index'])->name('pesanan.index');
     Route::get('/pesanan/{pesanan}', [PesananController::class, 'show'])->name('pesanan.show');
