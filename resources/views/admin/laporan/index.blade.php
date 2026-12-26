@@ -27,17 +27,6 @@
         </div>
     </div>
 
-    {{-- Pesan Validasi Filter --}}
-    @if($errors->any())
-    <div class="bg-red-50 border border-red-200 text-red-700 text-xs p-4 rounded-xl">
-        <ul class="list-disc list-inside space-y-1">
-            @foreach($errors->all() as $error)
-            <li>{{ $error }}</li>
-            @endforeach
-        </ul>
-    </div>
-    @endif
-
     {{-- 3 Kartu Ringkasan Statistik --}}
     <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
         <div class="bg-white border border-slate-200 rounded-2xl p-6">

@@ -44,7 +44,7 @@
                         <span>Produk</span>
                     </a>
 
-                    <a href="{{ \Illuminate\Support\Facades\Route::has('admin.pesanan.index') ? route('admin.pesanan.index') : '#' }}"
+                    <a href="{{ route('admin.pesanan.index') }}"
                        class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-bold transition {{ request()->routeIs('admin.pesanan.*') ? 'bg-[#F59E0B] text-[#162B49]' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}">
                         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
@@ -52,7 +52,7 @@
                         <span>Pesanan</span>
                     </a>
 
-                    <a href="{{ \Illuminate\Support\Facades\Route::has('admin.pengiriman.index') ? route('admin.pengiriman.index') : '#' }}"
+                    <a href="{{ route('admin.pengiriman.index') }}"
                        class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-bold transition {{ request()->routeIs('admin.pengiriman.*') ? 'bg-[#F59E0B] text-[#162B49]' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}">
                         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zm10 0a2 2 0 11-4 0 2 2 0 014 0z"/>
@@ -61,7 +61,7 @@
                         <span>Pengiriman</span>
                     </a>
 
-                    <a href="{{ \Illuminate\Support\Facades\Route::has('admin.laporan.index') ? route('admin.laporan.index') : '#' }}"
+                    <a href="{{ route('admin.laporan.index') }}"
                        class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-bold transition {{ request()->routeIs('admin.laporan.*') ? 'bg-[#F59E0B] text-[#162B49]' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}">
                         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
@@ -73,7 +73,7 @@
 
             <div class="pt-4 border-t border-white/10">
                 <p class="px-3 mb-2 text-[9px] font-bold uppercase tracking-widest text-slate-400">Toko Online</p>
-                <a href="{{ route('home') }}" target="_blank"
+                <a href="{{ route('home') }}" target="_blank" rel="noopener noreferrer"
                    class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-bold text-slate-300 hover:bg-white/10 hover:text-white transition">
                     <span>Lihat toko &nearr;</span>
                 </a>
@@ -84,7 +84,7 @@
             <form action="{{ route('admin.keluar') }}" method="POST">
                 @csrf
                 <button type="submit"
-                        class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-300 hover:bg-red-600/20 hover:text-red-300 transition">
+                        class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-300 hover:bg-red-600/20 hover:text-red-300 transition cursor-pointer">
                     <span>&larr; Keluar</span>
                 </button>
             </form>
@@ -120,6 +120,12 @@
             @if(session('error'))
                 <div class="mb-6 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-xs font-semibold">
                     {{ session('error') }}
+                </div>
+            @endif
+
+            @if($errors->any())
+                <div class="mb-6 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-xs font-semibold">
+                    {{ $errors->first() }}
                 </div>
             @endif
 

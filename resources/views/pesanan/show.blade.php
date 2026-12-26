@@ -4,14 +4,22 @@
 
 @section('content')
 @php
-$statusLower = strtolower($pesanan->status_pesanan ?? '');
-$badgeClass = match (true) {
-str_contains($statusLower, 'selesai') => 'bg-[#DCFCE7] text-[#166534]',
-str_contains($statusLower, 'batal') || str_contains($statusLower, 'gagal') => 'bg-red-100 text-red-700',
-str_contains($statusLower, 'kirim') || str_contains($statusLower, 'proses') => 'bg-blue-100 text-blue-700',
-default => 'bg-amber-100 text-amber-800',
-};
-$subtotalProduk = $pesanan->detailPesanans->sum('subtotal');
+    $statusLower = strtolower($pesanan->status_pesanan ?? '');
+    $badgeClass = match (true) {
+        str_contains($statusLower, 'selesai') => 'bg-[#DCFCE7] text-[#166534]',
+        str_contains($statusLower, 'batal') || str_contains($statusLower, 'gagal') => 'bg-red-100 text-red-700',
+        str_contains($statusLower, 'kirim') || str_contains($statusLower, 'proses') => 'bg-blue-100 text-blue-700',
+        default => 'bg-amber-100 text-amber-800',
+    };
+    $subtotalProduk = $pesanan->detailPesanans->sum('subtotal');
+
+    $infoStatus = match ($statusLower) {
+        'diproses'   => ['text' => 'Pembayaran Lunas · Sedang diproses penjual', 'class' => 'bg-[#DCFCE7] text-[#166534]'],
+        'dikirim'    => ['text' => 'Pesanan Telah Dikirim · Dalam perjalanan ke alamatmu', 'class' => 'bg-indigo-50 text-indigo-700'],
+        'selesai'    => ['text' => 'Pesanan Selesai · Terima kasih telah berbelanja', 'class' => 'bg-[#DCFCE7] text-[#166534]'],
+        'dibatalkan' => ['text' => 'Pesanan Dibatalkan', 'class' => 'bg-red-50 text-red-700'],
+        default      => ['text' => 'Pembayaran Lunas · Sedang diproses penjual', 'class' => 'bg-[#DCFCE7] text-[#166534]'],
+    };
 @endphp
 
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -95,15 +103,31 @@ $subtotalProduk = $pesanan->detailPesanans->sum('subtotal');
                     <span class="sm:col-span-2 font-bold text-[#162B49]">
                         {{ $pesanan->kurir ? strtoupper($pesanan->kurir) : '-' }}
                         @if($pesanan->layanan_kurir)
-                        &middot; {{ $pesanan->layanan_kurir }}
+                        &middot; {{ strtoupper($pesanan->layanan_kurir) }}
                         @endif
                     </span>
 
                     <span class="text-slate-500 font-medium">No. Resi</span>
-                    <span class="sm:col-span-2 font-bold text-[#162B49]">
+                    <span class="sm:col-span-2 font-bold text-[#162B49] font-mono">
                         {{ $pesanan->no_resi ?: 'Belum tersedia' }}
                     </span>
+
+                    @if($pesanan->tanggal_kirim)
+                    <span class="text-slate-500 font-medium">Tanggal Kirim</span>
+                    <span class="sm:col-span-2 font-semibold text-[#162B49]">
+                        {{ \Carbon\Carbon::parse($pesanan->tanggal_kirim)->format('d M Y, H:i') }}
+                    </span>
+                    @endif
                 </div>
+
+                @if($pesanan->tracking_link)
+                <div class="mt-5 pt-4 border-t border-slate-100">
+                    <a href="{{ $pesanan->tracking_link }}" target="_blank" rel="noopener noreferrer"
+                        class="inline-flex items-center px-4 py-2.5 rounded-xl bg-[#F59E0B] hover:bg-[#D97706] text-[#162B49] text-xs font-extrabold transition">
+                        Lacak Pengiriman &rarr;
+                    </a>
+                </div>
+                @endif
             </div>
         </div>
 
@@ -140,9 +164,9 @@ $subtotalProduk = $pesanan->detailPesanans->sum('subtotal');
                     class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-[#162B49] text-sm font-extrabold transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
                     Bayar Sekarang
                 </button>
-                @elseif($pesanan->pembayaran?->status_pembayaran === 'settlement')
-                <div class="p-3 rounded-xl bg-[#DCFCE7] text-[#166534] text-xs font-bold text-center">
-                    Pembayaran Lunas &middot; Sedang diproses penjual
+                @elseif(in_array($statusLower, ['dikirim', 'selesai', 'dibatalkan']) || $pesanan->pembayaran?->status_pembayaran === 'settlement')
+                <div class="p-3 rounded-xl text-xs font-bold text-center {{ $infoStatus['class'] }}">
+                    {{ $infoStatus['text'] }}
                 </div>
                 @endif
 
@@ -156,7 +180,7 @@ $subtotalProduk = $pesanan->detailPesanans->sum('subtotal');
 </div>
 
 @if($pesanan->status_pesanan === 'menunggu_pembayaran')
-<script src="https://app.sandbox.midtrans.com/snap/snap.js"
+<script src="{{ config('services.midtrans.is_production') ? 'https://app.midtrans.com/snap/snap.js' : 'https://app.sandbox.midtrans.com/snap/snap.js' }}"
     data-client-key="{{ config('services.midtrans.client_key') }}"></script>
 <script>
     document.getElementById('pay-button')?.addEventListener('click', async function() {

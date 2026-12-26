@@ -1,15 +1,9 @@
 @extends('layouts.admin')
 
 @section('title', 'Kelola Kategori - Islamadina Computer')
-@section('header', 'Manajemen Kategori Produk')
+@section('breadcrumb', 'Kategori')
 
 @section('content')
-@if($errors->any())
-    <div class="mb-6 bg-red-50 border-l-4 border-red-600 text-red-800 p-4 rounded-r-lg text-sm">
-        {{ $errors->first() }}
-    </div>
-@endif
-
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
     <div class="bg-white rounded-xl border border-gray-200 p-6 h-fit">
         <h2 class="font-bold text-gray-900 mb-4">Tambah Kategori Baru</h2>

@@ -55,6 +55,9 @@ return [
     'origin_postal_code' => env('BITESHIP_ORIGIN_POSTAL_CODE'),
     'origin_area_id'     => env('BITESHIP_ORIGIN_AREA_ID'),
     'couriers'           => env('BITESHIP_COURIERS', 'jne,jnt,sicepat'),
+    'origin_contact_name'  => env('BITESHIP_ORIGIN_CONTACT_NAME', 'Islamadina Computer'),
+    'origin_contact_phone' => env('BITESHIP_ORIGIN_CONTACT_PHONE'),
+    'origin_address'       => env('BITESHIP_ORIGIN_ADDRESS'),
 ],
 
 ];

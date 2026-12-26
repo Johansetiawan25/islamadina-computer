@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Admin\KategoriController;
 use App\Http\Controllers\Admin\LaporanController;
+use App\Http\Controllers\Admin\PengirimanController;
+use App\Http\Controllers\Admin\PesananController as AdminPesananController;
 use App\Http\Controllers\Admin\ProdukController;
 use App\Http\Controllers\Auth\AdminAuthController;
 use App\Http\Controllers\Auth\CustomerAuthController;
@@ -58,9 +60,9 @@ Route::middleware(['auth:web', 'verified'])->group(function () {
     Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
     Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
     Route::post('/checkout/cek-ongkir', [CheckoutController::class, 'cekOngkir'])
-    ->name('checkout.cek-ongkir');
+        ->name('checkout.cek-ongkir');
     Route::get('/checkout/cari-area', [CheckoutController::class, 'cariArea'])
-    ->name('checkout.cari-area');
+        ->name('checkout.cari-area');
 
     Route::get('/pesanan', [PesananController::class, 'index'])->name('pesanan.index');
     Route::get('/pesanan/{pesanan}', [PesananController::class, 'show'])->name('pesanan.show');
@@ -77,6 +79,19 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:admin'])->group(functi
 
     Route::resource('kategori', KategoriController::class)->except(['show', 'create', 'edit']);
     Route::resource('produk', ProdukController::class)->except(['show']);
+
+    // Pesanan Admin
+    Route::get('/pesanan', [AdminPesananController::class, 'index'])->name('pesanan.index');
+    Route::get('/pesanan/{pesanan}', [AdminPesananController::class, 'show'])->name('pesanan.show');
+    Route::patch('/pesanan/{pesanan}/status', [AdminPesananController::class, 'updateStatus'])->name('pesanan.status');
+
+    // Pengiriman Admin
+    Route::get('/pengiriman', [PengirimanController::class, 'index'])->name('pengiriman.index');
+    Route::post('/pengiriman/{pesanan}/biteship', [PengirimanController::class, 'prosesBiteship'])->name('pengiriman.biteship');
+    Route::post('/pengiriman/{pesanan}/sync', [PengirimanController::class, 'sinkronResi'])->name('pengiriman.sync');
+    Route::patch('/pengiriman/{pesanan}/resi', [PengirimanController::class, 'updateResi'])->name('pengiriman.resi');
+    Route::patch('/pengiriman/{pesanan}/selesai', [PengirimanController::class, 'tandaiSelesai'])->name('pengiriman.selesai');
+    Route::get('/pengiriman/{pesanan}/label', [PengirimanController::class, 'cetakLabel'])->name('pengiriman.label');
 
     Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
     Route::get('/laporan/cetak', [LaporanController::class, 'cetak'])->name('laporan.cetak');

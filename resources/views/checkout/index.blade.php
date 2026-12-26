@@ -146,7 +146,6 @@
                 Buat Pesanan
             </button>
             <p class="text-[11px] text-slate-400 mt-3">
-                * Status pesanan otomatis menjadi Menunggu Pembayaran dan langsung muncul di menu Pesanan.
             </p>
         </div>
     </form>

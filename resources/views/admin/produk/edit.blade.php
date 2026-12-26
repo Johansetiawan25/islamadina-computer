@@ -16,16 +16,6 @@
     </a>
 </div>
 
-@if($errors->any())
-    <div class="mb-6 bg-red-50 border border-red-200 text-red-700 text-xs p-4 rounded-xl">
-        <ul class="list-disc list-inside space-y-1">
-            @foreach($errors->all() as $error)
-                <li>{{ $error }}</li>
-            @endforeach
-        </ul>
-    </div>
-@endif
-
 <form action="{{ route('admin.produk.update', $produk) }}" method="POST" enctype="multipart/form-data">
     @csrf
     @method('PUT')

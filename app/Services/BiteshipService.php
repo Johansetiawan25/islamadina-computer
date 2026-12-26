@@ -82,4 +82,53 @@ class BiteshipService
 
         return $response->json('pricing', []);
     }
+
+    /**
+     * Buat order pengiriman baru di Biteship untuk mendapatkan order_id dan resi (waybill_id).
+     */
+    public function createOrder(array $payload): array
+    {
+        $response = Http::withHeaders([
+            'Authorization' => $this->apiKey,
+            'Content-Type'  => 'application/json',
+            'Accept'        => 'application/json',
+        ])->timeout(20)->post("{$this->baseUrl}/v1/orders", $payload);
+
+        if ($response->failed()) {
+            Log::error('Biteship Create Order Error', [
+                'status'  => $response->status(),
+                'body'    => $response->json(),
+                'payload' => $payload,
+            ]);
+
+            $error = $response->json('error') ?? $response->body();
+            throw new \RuntimeException('Biteship Order API gagal: ' . (is_string($error) ? $error : json_encode($error)));
+        }
+
+        return $response->json();
+    }
+
+    /**
+     * Ambil detail / sinkronisasi status dan resi order dari Biteship.
+     */
+    public function getOrder(string $orderId): array
+    {
+        $response = Http::withHeaders([
+            'Authorization' => $this->apiKey,
+            'Accept'        => 'application/json',
+        ])->timeout(15)->get("{$this->baseUrl}/v1/orders/{$orderId}");
+
+        if ($response->failed()) {
+            Log::error('Biteship Get Order Error', [
+                'status'   => $response->status(),
+                'order_id' => $orderId,
+                'body'     => $response->json(),
+            ]);
+
+            $error = $response->json('error') ?? $response->body();
+            throw new \RuntimeException('Gagal mengambil status order Biteship: ' . (is_string($error) ? $error : json_encode($error)));
+        }
+
+        return $response->json();
+    }
 }

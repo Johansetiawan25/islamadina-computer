@@ -23,6 +23,13 @@ class Pesanan extends Model
         'total_harga',
         'status_pesanan',
         'no_resi',
+        'biteship_order_id',
+        'tracking_link',
+        'tanggal_kirim',
+    ];
+
+    protected $casts = [
+        'tanggal_kirim' => 'datetime',
     ];
 
     public function user(): BelongsTo
